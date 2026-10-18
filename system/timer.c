@@ -5,7 +5,7 @@
 #include "timer.h"
 #include "tim.h"     /* htim1 */
 #include "led.h"
-// #include "key.h"
+#include "key.h"
 // #include "mpu6050.h"
 // #include "pid.h"
 // #include "motor.h"
@@ -50,7 +50,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     }
 
     /* 非阻塞按键状态机：原版 Key_Tick 内部自带 20ms 分频，必须每 1ms 调一次 */
-    // Key_Tick();
+     Key_Tick();
 
     /* 调试模式：冻结周期性控制任务（按键扫描保留在上面） */
     if (DebugFlag)

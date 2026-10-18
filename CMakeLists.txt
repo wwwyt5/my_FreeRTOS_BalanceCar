@@ -36,10 +36,7 @@ message("Build type: " ${CMAKE_BUILD_TYPE})
 
 # Create an executable object type
 add_executable(${CMAKE_PROJECT_NAME}
-        hardware/led.c
-        hardware/led.h
-        system/timer.c
-        system/timer.h)
+        )
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
@@ -53,9 +50,16 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
         hardware/oled.c
+        hardware/oled.h
         hardware/font.c
+        hardware/font.h
         hardware/led.c
+        hardware/led.h
+        hardware/key.c
+        hardware/key.h
         system/timer.c
+        system/timer.h
+
 )
 
 # Add include paths
