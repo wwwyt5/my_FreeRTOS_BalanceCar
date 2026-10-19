@@ -22,6 +22,7 @@
 #include "stdio.h"
 #include "MPU6050.h"
 #include "diag.h"
+#include "tb6612.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -88,6 +89,7 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_TIM1_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   HAL_Delay(20);
   OLED_Init();
@@ -95,6 +97,7 @@ int main(void)
   Key_Init();
   Timer_Init();
   MPU6050_Init();
+  TB6612_Init(ALL);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -106,49 +109,48 @@ int main(void)
     while (1);
   }
 
-  char buf[24];
+  /* ---- ÔËĞĞ×´Ì¬ ---- */
+  char    buf[24];
+  const   uint8_t MOTOR_SPEED = 60;  /* ²âÊÔËÙ¶È 60%£¬¿É×ÔĞĞĞŞ¸Ä */
+
 
   while (1)
-    while (1)
-    {
-      /* 1. è¯»å–å…­è½´åŸå§‹æ•°æ® */
-      MPU6050_GetData(&ax, &ay, &az, &gx, &gy, &gz);
+  {
+    /* -------- °´¼ü 1£º°´×¡×óÂÖÕı×ª£¬ËÉ¿ª»¬Í£ -------- */
+    if (Key_GetLevel(KEY_1))
+      TB6612_Forward(ONLY_A, MOTOR_SPEED);
+    else
+      TB6612_Coast(ONLY_A);
 
-      /* 2. æ–°å»ºä¸€å¸§ï¼ˆæ¸…ç©ºç¼“å†²ï¼‰ */
-      OLED_NewFrame();
+    /* -------- °´¼ü 2£º°´×¡ÓÒÂÖÕı×ª£¬ËÉ¿ª»¬Í£ -------- */
+    if (Key_GetLevel(KEY_2))
+      TB6612_Forward(ONLY_B, MOTOR_SPEED);
+    else
+      TB6612_Coast(ONLY_B);
 
-      /* ç¬¬ 1 è¡Œï¼šåŠ é€Ÿåº¦ X | é™€èºä»ª x */
-      sprintf(buf, "X%6d", ax);
-      OLED_PrintString(0,  0, buf, &font16x16, OLED_COLOR_NORMAL);
-      sprintf(buf, "x%6d", gx);
-      OLED_PrintString(64, 0, buf, &font16x16, OLED_COLOR_NORMAL);
+    /* -------- °´¼ü 4£º°´×¡¼±Í££¨É²³µ£¬Ç¿ÖÆÍ£×¡£© -------- */
+    if (Key_GetLevel(KEY_4))
+      TB6612_Brake(ALL);
 
-      /* ç¬¬ 2 è¡Œï¼šåŠ é€Ÿåº¦ Y | é™€èºä»ª y */
-      sprintf(buf, "Y%6d", ay);
-      OLED_PrintString(0,  16, buf, &font16x16, OLED_COLOR_NORMAL);
-      sprintf(buf, "y%6d", gy);
-      OLED_PrintString(64, 16, buf, &font16x16, OLED_COLOR_NORMAL);
+    /* -------- OLED Ë¢ĞÂ -------- */
+    OLED_NewFrame();
 
-      /* ç¬¬ 3 è¡Œï¼šåŠ é€Ÿåº¦ Z | é™€èºä»ª z */
-      sprintf(buf, "Z%6d", az);
-      OLED_PrintString(0,  32, buf, &font16x16, OLED_COLOR_NORMAL);
-      sprintf(buf, "z%6d", gz);
-      OLED_PrintString(64, 32, buf, &font16x16, OLED_COLOR_NORMAL);
+    sprintf(buf, "L:%s", Key_GetLevel(KEY_1) ? "RUN" : "STP");
+    OLED_PrintString(0,  0, buf, &font16x16, OLED_COLOR_NORMAL);
+    sprintf(buf, "R:%s", Key_GetLevel(KEY_2) ? "RUN" : "STP");
+    OLED_PrintString(64, 0, buf, &font16x16, OLED_COLOR_NORMAL);
 
-      /* ç¬¬ 4 è¡Œï¼šç³»ç»Ÿ tickï¼ˆæ›¿ä»£åŸæ¥çš„å›¾ä¾‹ï¼‰ */
-      sprintf(buf, "T:%lu", (unsigned long)HAL_GetTick());
-      OLED_PrintString(0, 48, buf, &font16x16, OLED_COLOR_NORMAL);
+    sprintf(buf, "Spd:%d%%", MOTOR_SPEED);
+    OLED_PrintString(0, 16, buf, &font16x16, OLED_COLOR_NORMAL);
 
-      /* 3. æ¨é€åˆ°å±å¹• */
-      OLED_ShowFrame();
+    OLED_PrintString(0, 32, "Hold K1/K2 to run", &font16x16, OLED_COLOR_NORMAL);
 
-      /* 4. æ§åˆ¶åˆ·æ–°ç‡ï¼ˆ20Hzï¼‰ */
-      HAL_Delay(50);
+    sprintf(buf, "T:%lu", (unsigned long)HAL_GetTick());
+    OLED_PrintString(0, 48, buf, &font16x16, OLED_COLOR_NORMAL);
 
-      /* USER CODE END WHILE */
-
-      /* USER CODE BEGIN 3 */
-    }
+    OLED_ShowFrame();
+    HAL_Delay(50);
+  }
   /* USER CODE END 3 */
 }
 

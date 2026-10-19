@@ -71,6 +71,14 @@ void Error_Handler(void);
 #define M_SCL_GPIO_Port GPIOB
 #define M_SDA_Pin GPIO_PIN_11
 #define M_SDA_GPIO_Port GPIOB
+#define M_L1_Pin GPIO_PIN_12
+#define M_L1_GPIO_Port GPIOB
+#define M_L2_Pin GPIO_PIN_13
+#define M_L2_GPIO_Port GPIOB
+#define M_R1_Pin GPIO_PIN_14
+#define M_R1_GPIO_Port GPIOB
+#define M_R2_Pin GPIO_PIN_15
+#define M_R2_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

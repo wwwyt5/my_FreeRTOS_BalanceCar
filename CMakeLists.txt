@@ -38,6 +38,8 @@ message("Build type: " ${CMAKE_BUILD_TYPE})
 add_executable(${CMAKE_PROJECT_NAME}
         system/diag.c
         system/diag.h
+        hardware/tb6612.c
+        hardware/tb6612.h
 
 
 )
