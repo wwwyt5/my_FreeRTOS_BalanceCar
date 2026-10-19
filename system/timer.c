@@ -6,9 +6,9 @@
 #include "tim.h"     /* htim1 */
 #include "led.h"
 #include "key.h"
-// #include "mpu6050.h"
+#include "mpu6050.h"
 // #include "pid.h"
-// #include "motor.h"
+#include "tb6612.h"
 
 /* 系统节拍计数器，每 1ms 加 1 */
 static volatile uint32_t sys_tick = 0;
@@ -81,7 +81,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
         cnt50 = 0;
 
         /* 一直执行：读编码器，算平均速度/差速 */
-        // Encoder_UpdateSpeed();
+        Encoder_UpdateSpeed();
 
         if (RunFlag)
         {

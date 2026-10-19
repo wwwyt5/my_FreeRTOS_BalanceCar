@@ -40,6 +40,12 @@ add_executable(${CMAKE_PROJECT_NAME}
         system/diag.h
         hardware/tb6612.c
         hardware/tb6612.h
+        hardware/Encoder.c
+        hardware/Encoder.h
+        system/test.c
+        system/test.h
+        hardware/Serial.c
+        hardware/Serial.h
 
 
 )

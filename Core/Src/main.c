@@ -1,15 +1,10 @@
 /* USER CODE BEGIN Header */
-/**
-  ******************************************************************************
-  * @file           : main.c
-  * @brief          : Main program body
-  ******************************************************************************
-  */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "i2c.h"
 #include "tim.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -22,40 +17,36 @@
 #include "stdio.h"
 #include "MPU6050.h"
 #include "diag.h"
+#include "Encoder.h"
 #include "tb6612.h"
+#include "test.h"
+#include "Serial.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-char event_str[32] = "None";
-int16_t ax, ay, az, gx, gy, gz;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
 /* USER CODE END 0 */
 
 /**
@@ -66,7 +57,6 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -75,14 +65,12 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
   /* USER CODE END Init */
 
   /* Configure the system clock */
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -90,66 +78,42 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM1_Init();
   MX_TIM2_Init();
+  MX_TIM3_Init();
+  MX_TIM4_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
   HAL_Delay(20);
   OLED_Init();
+  Serial_Init();           /* ← 这里 */
   LED_Off();
   Key_Init();
   Timer_Init();
   MPU6050_Init();
   TB6612_Init(ALL);
+  Encoder_Init();
+  Test_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  uint8_t id = MPU6050_GetID();
-  if (id != 0x68 && id != 0x70 && id != 0x71 && id != 0x73)
   {
-    ShowI2CError("MPU6050", id);
-    while (1);
+    uint8_t id = MPU6050_GetID();
+    if (id != 0x68 && id != 0x70 && id != 0x71 && id != 0x73)
+    {
+      ShowI2CError("MPU6050", id);
+      while (1);
+    }
   }
-
-  /* ---- 运行状态 ---- */
-  char    buf[24];
-  const   uint8_t MOTOR_SPEED = 60;  /* 测试速度 60%，可自行修改 */
-
 
   while (1)
   {
-    /* -------- 按键 1：按住左轮正转，松开滑停 -------- */
-    if (Key_GetLevel(KEY_1))
-      TB6612_Forward(ONLY_A, MOTOR_SPEED);
-    else
-      TB6612_Coast(ONLY_A);
-
-    /* -------- 按键 2：按住右轮正转，松开滑停 -------- */
-    if (Key_GetLevel(KEY_2))
-      TB6612_Forward(ONLY_B, MOTOR_SPEED);
-    else
-      TB6612_Coast(ONLY_B);
-
-    /* -------- 按键 4：按住急停（刹车，强制停住） -------- */
-    if (Key_GetLevel(KEY_4))
-      TB6612_Brake(ALL);
-
-    /* -------- OLED 刷新 -------- */
-    OLED_NewFrame();
-
-    sprintf(buf, "L:%s", Key_GetLevel(KEY_1) ? "RUN" : "STP");
-    OLED_PrintString(0,  0, buf, &font16x16, OLED_COLOR_NORMAL);
-    sprintf(buf, "R:%s", Key_GetLevel(KEY_2) ? "RUN" : "STP");
-    OLED_PrintString(64, 0, buf, &font16x16, OLED_COLOR_NORMAL);
-
-    sprintf(buf, "Spd:%d%%", MOTOR_SPEED);
-    OLED_PrintString(0, 16, buf, &font16x16, OLED_COLOR_NORMAL);
-
-    OLED_PrintString(0, 32, "Hold K1/K2 to run", &font16x16, OLED_COLOR_NORMAL);
-
-    sprintf(buf, "T:%lu", (unsigned long)HAL_GetTick());
-    OLED_PrintString(0, 48, buf, &font16x16, OLED_COLOR_NORMAL);
-
-    OLED_ShowFrame();
+    // Test_Loop();
+    Test_Serial();
     HAL_Delay(50);
+
+    /* USER CODE END WHILE */
+
+    /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
 }
