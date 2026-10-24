@@ -226,3 +226,113 @@ void Test_Serial(void)
 
     OLED_ShowFrame();
 }
+
+void Test_BlueSerial(void)
+{
+    // 1. 检查是否收到完整的一帧数据
+    if (BlueSerial_ReceiveFlag())
+    {
+        // 2. 解析数据，把字符串按分隔符（比如逗号）拆分成数组
+        BlueSerial_Receive();
+
+        // 3. 安全检查：确保数组里至少有一个元素（即指令类型）
+        if (BlueSerial_StringArray[0][0] != '\0')
+        {
+            /* --- 指令解析：前进 --- */
+            if (strcmp(BlueSerial_StringArray[0], "FWD") == 0)
+            {
+                // 安全检查：确保数组里有两个元素（指令 + 速度）
+                if (BlueSerial_StringArray[1][0] != '\0')
+                {
+                    int speed = atoi(BlueSerial_StringArray[1]);
+
+                    // 限幅：把速度限制在 0 ~ 100 之间（视你 TB6612 的 PWM 范围而定）
+                    if (speed > 100) speed = 100;
+                    if (speed < 0)   speed = 0;
+
+                    TB6612_Forward(ALL, (uint8_t)speed);
+                }
+                else
+                {
+                    // 如果只发了 FWD 没发速度，给个默认值，或者忽略
+                    // 建议给个默认慢速，防止突然窜出去
+                    TB6612_Forward(ALL, 30);
+                }
+            }
+            /* --- 指令解析：停止 --- */
+            else if (strcmp(BlueSerial_StringArray[0], "STOP") == 0)
+            {
+                TB6612_Brake(ALL);
+            }
+            /* --- 指令解析：后退 (建议加上) --- */
+            else if (strcmp(BlueSerial_StringArray[0], "BWD") == 0)
+            {
+                if (BlueSerial_StringArray[1][0] != '\0')
+                {
+                    int speed = atoi(BlueSerial_StringArray[1]);
+                    if (speed > 100) speed = 100;
+                    if (speed < 0)   speed = 0;
+                    TB6612_Backward(ALL, (uint8_t)speed);
+                }
+            }
+        }
+    }
+}
+
+/**
+ * @brief MPU6050 六轴原始数据实时显示
+ * @note  每次调用读一次数据 + 刷一帧，放在 while(1) 里配合 HAL_Delay(50) 使用
+ *        布局：左列加速度 AX/AY/AZ，右列陀螺仪 GX/GY/GZ
+ */
+
+/* ======================= NRF24L01 收发测试 ======================= */
+
+/**
+ * @brief NRF24L01 按键发送/接收测试
+ * @note  放在主循环 while(1) 中调用，按 KEY1 发送数据
+ */
+void Test_NRF24L01_WithKey(void)
+{
+    char buf[32];
+
+    // ---------------------------------------------------
+    // 1. 发送部分：检测 KEY_1 的【单击】事件
+    // ---------------------------------------------------
+    // 你的库在按下松开后，会触发一次 KEY_SINGLE 事件，查询一次后自动清除，不阻塞
+    if (Key_Check(KEY_1, KEY_SINGLE))
+    {
+        // 每次按键，数据包内容累加
+        NRF24L01_TxPacket[0]++;
+        NRF24L01_TxPacket[1] += 2;
+        NRF24L01_TxPacket[2] += 3;
+        NRF24L01_TxPacket[3] += 4;
+
+        // 发送数据
+        uint8_t flag = NRF24L01_Send();
+
+        // 在屏幕上打印发送的数据和状态
+        OLED_NewFrame();
+        sprintf(buf, "T:%02X %02X %02X %02X",
+                NRF24L01_TxPacket[0], NRF24L01_TxPacket[1],
+                NRF24L01_TxPacket[2], NRF24L01_TxPacket[3]);
+        OLED_PrintString(0, 0, buf, &font16x16, OLED_COLOR_NORMAL);
+
+        sprintf(buf, "TX Flag: %d", flag);
+        OLED_PrintString(0, 16, buf, &font16x16, OLED_COLOR_NORMAL);
+        OLED_ShowFrame();
+    }
+
+    // ---------------------------------------------------
+    // 2. 接收部分：查询是否收到数据
+    // ---------------------------------------------------
+    if (NRF24L01_Receive() == 1)
+    {
+        // 在屏幕上打印接收的数据
+        OLED_NewFrame();
+        sprintf(buf, "R:%02X %02X %02X %02X",
+                NRF24L01_RxPacket[0], NRF24L01_RxPacket[1],
+                NRF24L01_RxPacket[2], NRF24L01_RxPacket[3]);
+        OLED_PrintString(0, 32, buf, &font16x16, OLED_COLOR_NORMAL);
+        OLED_ShowFrame();
+    }
+}
