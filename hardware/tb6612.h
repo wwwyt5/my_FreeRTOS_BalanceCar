@@ -86,4 +86,12 @@ void TB6612_Brake(UseMotor motor);
  */
 void TB6612_Coast(UseMotor motor);
 
+/**
+ * @brief 设置左右轮速度（支持负数，负数代表后退）
+ * @param left_speed  左轮速度 (-100 ~ 100)
+ * @param right_speed 右轮速度 (-100 ~ 100)
+ */
+void TB6612_SetSpeedLR(int16_t left_speed, int16_t right_speed);
+
 #endif /* TB6612_H_ */
+

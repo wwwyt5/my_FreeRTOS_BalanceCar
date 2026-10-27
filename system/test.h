@@ -21,5 +21,9 @@ void        Test_Loop(void);          /* 主循环每次调用，内部完成逻辑+显示 */
 void        Test_SetMode(TestMode m); /* 手动设置模式 */
 TestMode    Test_GetMode(void);
 const char* Test_GetModeName(TestMode m);
+void Test_BlueSerial(void);
+void Test_NRF24L01_WithKey(void);
+void Receive_Joystick(void);
+
 
 #endif

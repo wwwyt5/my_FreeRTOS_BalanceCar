@@ -46,9 +46,18 @@ add_executable(${CMAKE_PROJECT_NAME}
         system/test.h
         hardware/Serial.c
         hardware/Serial.h
+        hardware/BlueSerial.c
+        hardware/BlueSerial.h
+
+
+        system/pid.c
+        system/pid.h
+        system/app2.c
+        system/app2.h
 
 
 )
+target_link_options(${PROJECT_NAME} PRIVATE -u _printf_float)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
@@ -76,6 +85,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
         hardware/MPU6050.c
         hardware/MPU6050.h
         hardware/MPU6050_Reg.h
+        hardware/NRF24L01_Define.h
+        hardware/NRF24L01.h
+        hardware/NRF24L01.c
 
 )
 

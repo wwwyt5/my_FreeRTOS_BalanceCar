@@ -8,6 +8,13 @@
 #include "timer.h"
 #include "Serial.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "app.h"
+#include "app2.h"
+#include "BlueSerial.h"
+#include "NRF24L01.h"
 
 /* ================= 配置区（改这里就能换默认模式/速度） ================= */
 #define TEST_MODE_DEFAULT   TEST_MODE_MOTOR   /* 上电默认模式 */
@@ -29,6 +36,9 @@ static const char* const s_mode_names[TEST_MODE_COUNT] = {
 
 /* MPU 数据缓存（避免每帧重新读） */
 static int16_t s_ax, s_ay, s_az, s_gx, s_gy, s_gz;
+
+uint8_t KeyNum;
+char buf[32];
 
 /* ================= 公开接口 ================= */
 void Test_Init(void)
@@ -95,7 +105,7 @@ static void logic_system(void)
 /* ================= 各模式显示 ================= */
 static void disp_line(uint8_t y, const char *s)
 {
-    OLED_PrintString(0, y, s, &font16x16, OLED_COLOR_NORMAL);
+    OLED_PrintString(0, y, (char*)s, &font16x16, OLED_COLOR_NORMAL);
 }
 
 /* 底行：模式 + tick，所有模式共用 */
@@ -247,7 +257,7 @@ void Test_BlueSerial(void)
                     int speed = atoi(BlueSerial_StringArray[1]);
 
                     // 限幅：把速度限制在 0 ~ 100 之间（视你 TB6612 的 PWM 范围而定）
-                    if (speed > 100) speed = 100;
+                    if (speed > 40) speed = 40;
                     if (speed < 0)   speed = 0;
 
                     TB6612_Forward(ALL, (uint8_t)speed);
@@ -334,5 +344,33 @@ void Test_NRF24L01_WithKey(void)
                 NRF24L01_RxPacket[2], NRF24L01_RxPacket[3]);
         OLED_PrintString(0, 32, buf, &font16x16, OLED_COLOR_NORMAL);
         OLED_ShowFrame();
+    }
+}
+
+void Receive_Joystick(void)
+{
+    static int8_t target_LH = 0, target_LV = 0;
+    static int8_t target_RH = 0, target_RV = 0;
+    static uint8_t KEY = 0;
+    // 如果成功接收到数据包
+    if (NRF24L01_Receive() == 1)
+    {
+        uint8_t ID = NRF24L01_RxPacket[0];
+        if (ID == 0x00)
+        {
+            target_LH = (int8_t)NRF24L01_RxPacket[1];   // ← 不写 int8_t
+            target_LV = (int8_t)NRF24L01_RxPacket[2];
+            target_RH = (int8_t)NRF24L01_RxPacket[3];
+            target_RV = (int8_t)NRF24L01_RxPacket[4];
+            KEY       = NRF24L01_RxPacket[5];
+
+            if (KEY == 1) RunFlag = 0;
+            if (KEY == 2) RunFlag = 1;
+
+            /* ★ 关键：映射到 PID 目标 */
+            SpeedPID.Target = target_LV / 25.0f;
+            TurnPID.Target  = target_RH / 25.0f;
+
+        }
     }
 }

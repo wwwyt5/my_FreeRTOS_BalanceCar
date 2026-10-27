@@ -2,6 +2,7 @@
 #include "usart.h"      /* htim... 不对，是 huart1 */
 #include <stdarg.h>
 #include <stdio.h>
+#include "BlueSerial.h"
 
 /* ================= 全局接收缓冲 ================= */
 volatile uint8_t Serial_RxData = 0;
@@ -67,7 +68,7 @@ int _write(int file, char *ptr, int len)
     return len;
 }
 
-/* 变参 printf，效果和教程的 Serial_Printf 一样 */
+/* 变参 printf，效果和教程的的 Serial_Printf 一样 */
 void Serial_Printf(char *format, ...)
 {
     char String[100];
@@ -100,14 +101,19 @@ uint8_t Serial_GetRxData(void)
  * @note  HAL_UART_Receive_IT 每收到 1 字节触发一次，
  *        这里处理完数据后必须重新启动接收，否则只收一次就停了。
  */
+// 在 Serial.c 中保留唯一的回调函数（删掉 BlueSerial.c 里的那个）
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
+    // 如果是 USART1 收到数据
     if (huart->Instance == USART1)
     {
-        /* Serial_RxData 已经被 HAL 直接写入（因为 Receive_IT 传的是它的地址） */
         Serial_RxFlag = 1;
-
-        /* ★ 必须重新启动接收，否则下一字节不会进中断 */
         HAL_UART_Receive_IT(&huart1, (uint8_t *)&Serial_RxData, 1);
+    }
+    // 如果是 USART2 收到数据（蓝牙）
+    else if (huart->Instance == USART2)
+    {
+        // 2. 执行蓝牙接收逻辑
+        BlueSerial_RxCallback_Logic();
     }
 }

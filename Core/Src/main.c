@@ -9,6 +9,10 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <math.h>
+
+#include "app.h"
+#include "app2.h"
 #include "key.h"
 #include "oled.h"
 #include "led.h"
@@ -21,6 +25,9 @@
 #include "tb6612.h"
 #include "test.h"
 #include "Serial.h"
+#include "BlueSerial.h"
+#include "NRF24L01.h"
+#include "pid.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -38,6 +45,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -47,6 +55,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
 /* USER CODE END 0 */
 
 /**
@@ -81,35 +90,39 @@ int main(void)
   MX_TIM3_Init();
   MX_TIM4_Init();
   MX_USART1_UART_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   HAL_Delay(20);
   OLED_Init();
   Serial_Init();           /* ← 这里 */
+  BlueSerial_Init();
   LED_Off();
   Key_Init();
-  Timer_Init();
-  MPU6050_Init();
   TB6612_Init(ALL);
   Encoder_Init();
+  MPU6050_Init();
   Test_Init();
+  Timer_Init();
+  NRF24L01_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  {
-    uint8_t id = MPU6050_GetID();
-    if (id != 0x68 && id != 0x70 && id != 0x71 && id != 0x73)
-    {
-      ShowI2CError("MPU6050", id);
-      while (1);
-    }
-  }
 
   while (1)
   {
-    // Test_Loop();
-    Test_Serial();
-    HAL_Delay(50);
+    // Joystick_Set();
+    Key_set();
+
+    if (NRF24L01_Receive() == 1)   // 只有收到新包才更新
+    {
+      Remote_Update();
+    }
+
+    Angle_Test();
+
+    // Test_joy();
+
 
     /* USER CODE END WHILE */
 

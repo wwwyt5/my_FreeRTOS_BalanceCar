@@ -180,3 +180,25 @@ void TB6612_Coast(const UseMotor motor)
     }
     _SetPWM(motor, STOP_SPEED);
 }
+
+/**
+ * @brief 设置左右轮速度（支持负数，负数代表后退）
+ * @param left_speed  左轮速度 (-100 ~ 100)
+ * @param right_speed 右轮速度 (-100 ~ 100)
+ */
+void TB6612_SetSpeedLR(int16_t left_speed, int16_t right_speed)
+{
+    // 控制左轮 (A通道)
+    if (left_speed >= 0) {
+        TB6612_Forward(ONLY_A, (uint8_t)left_speed);
+    } else {
+        TB6612_Backward(ONLY_A, (uint8_t)(-left_speed));
+    }
+
+    // 控制右轮 (B通道)
+    if (right_speed >= 0) {
+        TB6612_Forward(ONLY_B, (uint8_t)right_speed);
+    } else {
+        TB6612_Backward(ONLY_B, (uint8_t)(-right_speed));
+    }
+}
