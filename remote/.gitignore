@@ -1,0 +1,36 @@
+# ==== 编译产物 ====
+build/
+cmake-build-*/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.su
+*.s
+!startup_*.s
+
+# ==== IDE / 编辑器 ====
+.idea/
+.vscode/
+*.iml
+*.user
+*.uvguix.*
+*.swp
+*~
+
+# ==== 系统 ====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==== 生成文件 ====
+compile_commands.json
+.cache/
+.clangd/
+
+# ==== 保留 CubeMX ====
+!*.ioc
+!*.mxproject

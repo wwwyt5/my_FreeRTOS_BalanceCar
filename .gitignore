@@ -1,5 +1,6 @@
-# ==== 编译产物 ====
+# ============ 编译产物 ============
 build/
+build-*/
 cmake-build-*/
 *.o
 *.d
@@ -9,26 +10,26 @@ cmake-build-*/
 *.map
 *.list
 *.su
-*.s
 
-# ==== IDE / 编辑器 ====
+# ============ IDE / 编辑器 ============
 .idea/
 .vscode/
+*.iml
 *.user
 *.uvguix.*
 *.swp
 *~
 
-# ==== 系统 ====
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# ==== 生成文件 ====
+# ============ 工具缓存 ============
 compile_commands.json
 .cache/
 .clangd/
 
-# ==== 保留 CubeMX ====
-!*.ioc
-!*.mxproject
+# ============ 系统 ============
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============ 本地个人笔记（不入公开仓库） ============
+# 如需公开，删除下面这一行即可
+phc/面试问答.md
