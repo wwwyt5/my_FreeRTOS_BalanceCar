@@ -29,8 +29,6 @@ STM32F103C8T6 双轮自平衡车完整固件：MPU6050 姿态解算 + 编码器�
 │   ├── Middlewares/            #   FreeRTOS 内核
 │   ├── Drivers/                #   CMSIS + STM32F1 HAL
 │   ├── phc.ioc                 #   CubeMX 工程文件（引脚/时钟配置的唯一真源）
-│   ├── 日志.md                  #   开发踩坑日志
-│   └── VOFA蓝牙调试指南.md       #   上位机联调说明
 │
 └── remote/                     # ② 无线手柄（遥控器）
     ├── App/                    #   任务层：收包 / 按键 / 摇杆采样 / 控制 / 显示
@@ -289,23 +287,11 @@ openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 5. 直立稳定后再开速度环（`SpdEnable`），最后让手柄上线自动开转向环；扭一下车身，轮子应反向拧回，若越转越快就是正反馈（翻 `TurnSign`）。
 6. 参数在线调整：手柄拨到调参模式（KEY_10），选环（KEY_3/4）、选参数（KEY_1/2）、切步长（KEY_7），锁定后（KEY_8）用 KEY_5/6 增减。
 
----
-
-## 9. 踩过的坑（详见 [`phc/日志.md`](phc/日志.md)）
-
-| 现象 | 根因 | 处理 |
-| --- | --- | --- |
-| 蓝牙一收到数据就整机卡死，OLED 停在最后一帧 | CommTask 栈只有 512 B，`snprintf("%.2f")` 调用链 `_svfprintf_r` + `_printf_float` + `_dtoa_r`（内部还会 `malloc`）约 600 B，击穿栈踩坏 FreeRTOS 堆 | 任务内禁用浮点 printf，自写定点格式化 `Fmt_Fixed()` + 手写浮点解析；去掉 `-u _printf_float`；CommTask 栈加到 1 KB；开栈溢出检查 |
-| 角度永远卡在 177° | 传感器零偏 + C 语言强转截断 | 改用 `atan2f` 并标定机械零位 |
-| 陀螺积分恒为 0 | 局部变量没加 `static`，每次进函数被清零；且 `0.001` 整数除法陷阱 | 改 `static` / 改浮点常数 |
-| 实测 `dt` 高达 153 ms | 裸机大循环里 OLED 阻塞刷屏把控制周期拖长 | 迁移到 FreeRTOS，控制与显示分离，`osDelayUntil` 固定节拍，`dt` 稳定 < 10 ms |
-| 串口偶尔"永久失聪" | `HAL_UART_Receive_IT` 在中断里返回 `HAL_BUSY`，或 ORE 溢出后 HAL 不自动重挂接收 | 任务级接收看门狗每周期检查 `RxState` 补挂；实现 `HAL_UART_ErrorCallback` 清标志并重挂 |
-| 转向环一开就自己越转越快 | 陀螺方向与电机差速方向组合成正反馈 | 实测 `TurnSign = -1` |
-| 蓝牙模块冒烟 | 调试时 VCC/GND 接反 | 换模块，改成断电接线 |
+## 
 
 ---
 
-## 10. 资源占用
+## 9. 资源占用
 
 | 工程 | Flash | RAM | 说明 |
 | --- | --- | --- | --- |
@@ -314,18 +300,7 @@ openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 
 ---
 
-## 11. 已知不足与后续计划
-
-- 参数掉电不保存 → 计划存入 Flash 最后一页（本工程未占用）；
-- 姿态只有一阶互补 → 可升级二阶互补或卡尔曼（状态 `[angle, gyro_bias]`）；
-- 低速测速量化误差大 → 换 M/T 法或输入捕获；
-- 无独立看门狗 → 加 IWDG；
-- 手柄 Flash 已用 93%，字体表占大头 → 按需裁剪字库/U8g2 字形；
-- 量产化还缺：上电自检（`WHO_AM_I`、编码器、无线）、故障码、电池电压监测与低电保护、EMC 加固。
-
----
-
-## 12. 文档
+## 10. 文档
 
 | 文件 | 内容 |
 | --- | --- |
